@@ -1,7 +1,11 @@
+using CustomerApp.Api.Exceptions;
+using CustomerApp.Application.Common.Behaviors;
 using CustomerApp.Application.Features.Customers.Commands.CreateCustomer;
+using CustomerApp.Application.Features.Product.Commands.CreateProduct;
 using CustomerApp.Application.Interfaces;
 using CustomerApp.Infrastructure.Data;
 using CustomerApp.Infrastructure.Repositories;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,10 +25,20 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderDetailRepository, OrderDetailRepository>();
 builder.Services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
 
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<CreateCustomerCommand>());
+builder.Services.AddValidatorsFromAssemblyContaining<CreateProductCommand>();
+
+builder.Services.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssemblyContaining<CreateProductCommand>();
+
+    cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+});
+
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
-
+app.UseExceptionHandler();
 // Configure the HTTP request pipeline.
 
 app.UseAuthorization();

@@ -11,9 +11,9 @@ namespace CustomerApp.Application.Features.Product.Queries.GetProductById
     public class GetProductByIdQuery : IRequest<ProductDto?>
     {
         public Guid ProductId { get; set; }
-        public GetProductByIdQuery(Guid ProductId)
+        public GetProductByIdQuery(Guid productId)
         {
-           this.ProductId = ProductId; 
+           ProductId = productId; 
         }
     }
 }

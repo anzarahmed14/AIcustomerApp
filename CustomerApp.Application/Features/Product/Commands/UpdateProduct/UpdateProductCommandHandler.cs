@@ -19,14 +19,24 @@ namespace CustomerApp.Application.Features.Product.Commands.UpdateProduct
         }
         public async Task<ProductDto> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
         {
-            var product = new ProductEntity
+
+            // 1. Retrieve existing product
+            var product = await _productRepository.GetByIdAsync(request.ProductId);
+
+            // 2. Check whether product exists
+            if (product == null)
             {
-                ProductId = request.ProductId,
-                Name = request.ProductName,
-                Price = request.ProductPrice,
-                IsActive = request.IsActive,
-                Code = request.ProductCode
-            };
+                throw new KeyNotFoundException($"Product with ID '{request.ProductId}' was not found.");
+            }
+
+            // 3. Update existing entity
+            product.Name = request.ProductName;
+            product.Price = request.ProductPrice;
+            product.Code = request.ProductCode;
+            product.IsActive = request.IsActive;
+
+
+
             await _productRepository.UpdateAsync(product);
             return new ProductDto
             {

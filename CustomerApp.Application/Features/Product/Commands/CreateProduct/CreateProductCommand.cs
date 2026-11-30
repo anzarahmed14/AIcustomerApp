@@ -10,7 +10,7 @@ namespace CustomerApp.Application.Features.Product.Commands.CreateProduct
 {
     public class CreateProductCommand : IRequest<ProductDto>
     {
-        public Guid ProductId { get; set; }
+       // public Guid ProductId { get; set; }
         public string ProductName { get; set; } = string.Empty;
         public decimal ProductPrice { get; set; }
         public string ProductCode { get; set; } = string.Empty;

@@ -23,7 +23,7 @@ namespace CustomerApp.Application.Features.Product.Commands.CreateProduct
         {
             var product = new ProductEntity
             {
-                ProductId = request.ProductId,
+                ProductId = Guid.NewGuid(),
                 Name = request.ProductName,
                 Price = request.ProductPrice,
                 Code = request.ProductCode,
@@ -34,11 +34,11 @@ namespace CustomerApp.Application.Features.Product.Commands.CreateProduct
 
             return new ProductDto
             {
-                ProductId = request.ProductId,
-                ProductName = request.ProductName,
-                ProductPrice = request.ProductPrice,
-                ProductCode = request.ProductCode,
-                IsActive = request.IsActive
+                ProductId = product.ProductId,
+                ProductName = product.Name,
+                ProductPrice = product.Price,
+                ProductCode = product.Code,
+                IsActive = product.IsActive
             };
         }
     }
