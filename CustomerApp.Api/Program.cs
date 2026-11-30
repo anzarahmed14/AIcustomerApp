@@ -7,6 +7,7 @@ using CustomerApp.Infrastructure.Data;
 using CustomerApp.Infrastructure.Repositories;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using CustomerApp.AI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +37,8 @@ builder.Services.AddMediatR(cfg =>
 
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddProblemDetails();
+
+builder.Services.AddCustomerAppAI(builder.Configuration);
 
 var app = builder.Build();
 app.UseExceptionHandler();

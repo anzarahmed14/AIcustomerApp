@@ -4,9 +4,11 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>ca02e2e2-97f1-47d6-b0f3-81277734fe5a</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <PackageReference Include="FluentValidation" Version="12.2.0" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="MediatR" Version="14.2.0" />
@@ -21,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CustomerApp.Application\CustomerApp.Application.csproj" />
     <ProjectReference Include="..\CustomerApp.Infrastructure\CustomerApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\CustomerApp.AI\CustomerApp.AI.csproj" />
   </ItemGroup>
 
 </Project>
