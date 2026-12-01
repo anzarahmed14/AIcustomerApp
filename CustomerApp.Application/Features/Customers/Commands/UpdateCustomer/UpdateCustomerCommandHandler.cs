@@ -21,15 +21,23 @@ namespace CustomerApp.Application.Features.Customers.Commands.UpdateCustomer
 
         public async Task<CustomerDto> Handle(UpdateCustomerCommand request, CancellationToken cancellationToken)
         {
-            var customer = new Customer
+           
+            var customer = await _customerRepository.GetByIdAsync(request.Id);
+
+            // 2. Check whether customer exists
+            if (customer == null)
             {
-                Id = request.Id,
-                Name = request.Name,
-                Address = request.Address,
-                City = request.City,
-                PostalCode = request.PostalCode,
-                Country = request.Country
-            };
+                throw new KeyNotFoundException($"Product with ID '{request.Id}' was not found.");
+            }
+            customer.Id = request.Id;
+            customer.Name = request.Name;
+            customer.Email = request.Email;
+            customer.Address = request.Address;
+            customer.City = request.City;
+            customer.PostalCode = request.PostalCode;
+            customer.Country = request.Country;
+         
+
 
             await _customerRepository.UpdateAsync(customer);
 
@@ -37,6 +45,7 @@ namespace CustomerApp.Application.Features.Customers.Commands.UpdateCustomer
             {
                 Id = customer.Id,
                 Name = customer.Name,
+                Email = customer.Email,
                 Address = customer.Address,
                 City = customer.City,
                 Country = customer.Country

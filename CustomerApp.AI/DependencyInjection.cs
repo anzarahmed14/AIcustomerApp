@@ -27,30 +27,46 @@ namespace CustomerApp.AI
                 options.Endpoint = section["Endpoint"] ?? string.Empty;
                 options.DeploymentName = section["DeploymentName"] ?? string.Empty;
 
-                Console.WriteLine($"ApiKey : {options.ApiKey}");
-                Console.WriteLine($"Endpoint :{options.Endpoint}");
-                Console.WriteLine($"DeploymentName : {options.DeploymentName}");
-
 
             });
 
             // 3. Product tools
             services.AddScoped<ProductTools>();
+       
 
             // 4. Product agent
-            services.AddScoped<AIAgent>(serviceProvider =>
+            // Register Product Agent
+            services.AddKeyedScoped<AIAgent>("ProductAgent", (serviceProvider, key) =>
             {
                 var options = serviceProvider
                     .GetRequiredService<IOptions<AzureAIOptions>>()
                     .Value;
 
-                var productTools = serviceProvider.GetRequiredService<ProductTools>();
+                var productTools = serviceProvider
+                    .GetRequiredService<ProductTools>();
 
                 return ProductAgent.Create(
                     options.Endpoint,
                     options.ApiKey,
                     options.DeploymentName,
                     productTools);
+            });
+            services.AddScoped<CustomerTools>();
+            // Register Customer Agent
+            services.AddKeyedScoped<AIAgent>("CustomerAgent", (serviceProvider, key) =>
+            {
+                var options = serviceProvider
+                    .GetRequiredService<IOptions<AzureAIOptions>>()
+                    .Value;
+
+                var customerTools = serviceProvider
+                    .GetRequiredService<CustomerTools>();
+
+                return CustomerAgent.Create(
+                    options.Endpoint,
+                    options.ApiKey,
+                    options.DeploymentName,
+                    customerTools);
             });
 
             return services;

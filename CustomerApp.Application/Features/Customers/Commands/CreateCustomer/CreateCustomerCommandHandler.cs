@@ -1,4 +1,5 @@
-﻿using CustomerApp.Application.Interfaces;
+﻿using CustomerApp.Application.Features.Customers.Dto;
+using CustomerApp.Application.Interfaces;
 using CustomerApp.Domain.Entities;
 using MediatR;
 using System;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace CustomerApp.Application.Features.Customers.Commands.CreateCustomer
 {
-    public class CreateCustomerCommandHandler : IRequestHandler<CreateCustomerCommand, Guid>
+    public class CreateCustomerCommandHandler : IRequestHandler<CreateCustomerCommand, CustomerDto>
     {
         private readonly ICustomerRepository _customerRepository;
 
@@ -19,12 +20,13 @@ namespace CustomerApp.Application.Features.Customers.Commands.CreateCustomer
 
         }
 
-        public async Task<Guid> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
+        public async Task<CustomerDto> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
         {
             var customer = new Customer
             {
                 Id = Guid.NewGuid(),
                 Name = request.Name,
+                Email = request.Email,
                 Address = request.Address,
                 City = request.City,
                 PostalCode = request.PostalCode,
@@ -33,7 +35,15 @@ namespace CustomerApp.Application.Features.Customers.Commands.CreateCustomer
 
             await _customerRepository.AddAsync(customer);
 
-            return customer.Id;
+            return new CustomerDto
+            {
+                Id = customer.Id,
+                Name = customer.Name,
+                Email = request.Email,
+                Address = customer.Address,
+                PostalCode = customer.PostalCode,
+                Country = customer.Country
+            };
         }
     }
 }

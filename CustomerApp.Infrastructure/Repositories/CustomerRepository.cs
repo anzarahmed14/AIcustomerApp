@@ -37,7 +37,7 @@ namespace CustomerApp.Infrastructure.Repositories
 
         public async Task UpdateAsync(Customer customer)
         {
-            _context.Customers.Update(customer);
+          //  _context.Customers.Update(customer);
             await _context.SaveChangesAsync();
         }
 
