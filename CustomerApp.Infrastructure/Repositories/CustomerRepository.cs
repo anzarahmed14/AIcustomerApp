@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -50,6 +51,16 @@ namespace CustomerApp.Infrastructure.Repositories
                 _context.Customers.Remove(customer);
                 await _context.SaveChangesAsync();
             }
+        }
+
+        public async Task<IReadOnlyList<Customer>> FindAllAsync(Expression<Func<Customer, bool>> predicate)
+        {
+            return await _context.Customers.Where(predicate)  .ToListAsync();
+        }
+
+        public async Task<Customer?> FindFirstAsync(Expression<Func<Customer, bool>> predicate)
+        {
+            return await _context.Customers .FirstOrDefaultAsync(predicate);
         }
     }
 }
