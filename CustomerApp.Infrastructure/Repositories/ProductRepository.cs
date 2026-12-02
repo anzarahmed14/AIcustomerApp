@@ -4,6 +4,7 @@ using CustomerApp.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 
 namespace CustomerApp.Infrastructure.Repositories
@@ -48,6 +49,15 @@ namespace CustomerApp.Infrastructure.Repositories
                 _context.Products.Remove(product);
                 await _context.SaveChangesAsync();
             }
+        }
+        public async Task<IReadOnlyList<Product>> FindAllAsync(Expression<Func<Product, bool>> predicate)
+        {
+           return await _context.Products.Where(predicate).ToListAsync();
+        }
+
+        public async Task<Product?> FindFirstAsync(Expression<Func<Product, bool>> predicate)
+        {
+            return await _context.Products.Where(predicate).FirstOrDefaultAsync();
         }
     }
 }

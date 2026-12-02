@@ -1,8 +1,10 @@
 ﻿
+using Azure.AI.Projects.Agents;
 using CustomerApp.Application.Features.Product.Commands.CreateProduct;
 using CustomerApp.Application.Features.Product.Commands.UpdateProduct;
 using CustomerApp.Application.Features.Product.Dto;
 using CustomerApp.Application.Features.Product.Queries.GetProductById;
+using CustomerApp.Application.Features.Product.Queries.SearchProducts;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel;
@@ -18,7 +20,7 @@ public sealed class ProductTools
     private readonly ILogger<ProductTools> _logger;
     private readonly IMediator _mediator;
 
-    public ProductTools(IMediator mediator, ILogger<ProductTools>  logger)
+    public ProductTools(IMediator mediator, ILogger<ProductTools> logger)
     {
         _mediator = mediator;
         _logger = logger;
@@ -30,10 +32,10 @@ public sealed class ProductTools
     [Description("Retrieves a product using its unique Product ID. Use this tool when the user asks to view or get details of a specific product.")]
     public async Task<ProductDto?> GetProductByIdAsync(
         [Description("The unique GUID of the product to retrieve.")]
-        Guid productId,  
+        Guid productId,
         CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation(  "AI Tool Executed: {ToolName}",   nameof(GetProductByIdAsync));
+        _logger.LogInformation("AI Tool Executed: {ToolName}", nameof(GetProductByIdAsync));
         var query = new GetProductByIdQuery(productId);
 
         return await _mediator.Send(query, cancellationToken);
@@ -67,6 +69,9 @@ public sealed class ProductTools
         return await _mediator.Send(command, cancellationToken);
     }
 
+   
+
+
     /// <summary>
     /// Updates an existing product.
     /// </summary>
@@ -98,4 +103,30 @@ public sealed class ProductTools
 
         return await _mediator.Send(command, cancellationToken);
     }
+
+    /// <summary>
+    /// Searches products by name or product code.
+    /// </summary>
+    [Description("Searches products by product name or product code.")]
+    public async Task<IReadOnlyList<ProductDto>> SearchProductsAsync(
+        [Description("Optional product name. Supports partial matching.")]
+    string? productName,
+
+        [Description("Optional product code.")]
+    string? productCode,
+
+        CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation(
+            "AI Tool Executed: {ToolName}",
+            nameof(SearchProductsAsync));
+
+        var query = new SearchProductsQuery(productName, productCode);
+
+        return await _mediator.Send(query, cancellationToken);
+    }
+
+
+
+
 }

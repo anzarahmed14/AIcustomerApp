@@ -1,8 +1,10 @@
 ﻿using CustomerApp.Application.Features.Customers.Commands.CreateCustomer;
 using CustomerApp.Application.Features.Customers.Commands.DeleteCustomer;
 using CustomerApp.Application.Features.Customers.Commands.UpdateCustomer;
+using CustomerApp.Application.Features.Customers.Dto;
 using CustomerApp.Application.Features.Customers.Queries.GetAllCustomers;
 using CustomerApp.Application.Features.Customers.Queries.GetCustomerById;
+using CustomerApp.Application.Features.Customers.Queries.SearchCustomers;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
@@ -68,6 +70,24 @@ namespace CustomerApp.Api.Controllers
         {
             var product = await _mediator.Send(new DeleteCustomerCommand(id)); 
             return Ok(product);
+        }
+
+        // Get api/<CustomerController>/Search
+        [HttpGet("search")]
+        public async Task<IActionResult> Search( [FromQuery] SearchCustomersRequest request, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(request.Name) &&
+                string.IsNullOrWhiteSpace(request.Email))
+            {
+                return BadRequest(
+                    "At least one search criteria (Name or Email) is required.");
+            }
+
+            var customers = await _mediator.Send(
+                new SearchCustomersQuery(request.Name, request.Email),
+                cancellationToken);
+
+            return Ok(customers);
         }
     }
 }

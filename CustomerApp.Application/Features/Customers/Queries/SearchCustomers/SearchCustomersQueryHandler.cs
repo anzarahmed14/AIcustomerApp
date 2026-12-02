@@ -15,7 +15,7 @@ namespace CustomerApp.Application.Features.Customers.Queries.SearchCustomers
             _customerRepository = customerRepository;
         }
 
-        public async Task<IReadOnlyList<CustomerDto>> Handle(  SearchCustomersQuery request, CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<CustomerDto>?> Handle(  SearchCustomersQuery request, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(request.Name) &&
                 string.IsNullOrWhiteSpace(request.Email))
@@ -33,6 +33,14 @@ namespace CustomerApp.Application.Features.Customers.Queries.SearchCustomers
 
             return customers.Select(c => new CustomerDto
             {
+               City=c.City,
+               Address = c.Address,
+               Name = c.Name,
+               Email= c.Email,
+               Country=c.Country,
+               PostalCode = c.PostalCode,
+               Id = c.Id,
+
                 // Map your Customer properties to CustomerDto
             }).ToList();
         }

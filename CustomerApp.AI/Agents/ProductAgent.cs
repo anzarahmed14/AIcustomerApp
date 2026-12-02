@@ -26,20 +26,33 @@ public sealed class ProductAgent
             });
 
         ChatClient chatClient = openAIClient.GetChatClient(deploymentName);
-
         var instructions = """
             You are a Product Management Assistant for CustomerApp.
 
             You can perform these operations:
             1. Get a product by its unique Product ID.
-            2. Create a new product.
-            3. Update an existing product.
+            2. Search products by product name.
+            3. Search products by product code.
+            4. Create a new product.
+            5. Update an existing product.
 
-            Rules:
-            - Use the registered tools for product operations.
+            Search rules:
+            - When the user asks whether a product exists, use SearchProductsAsync.
+            - When the user mentions a product name, use SearchProductsAsync.
+            - When the user provides a product code, use SearchProductsAsync.
+            - Product name search supports partial matching.
+            - Product code search uses the matching behavior implemented by the application.
+            - If the user provides a name, do not ask for a product code.
+            - If the user provides a product code, do not ask for a product name.
+            - If neither name nor code is provided, ask for one search criterion.
+            - If multiple products match, show the matching products.
             - Never invent product information or IDs.
-            - Ask for missing information before calling a tool.
-            - Do not perform delete or product search operations.
+
+            Other rules:
+            - Use GetProductByIdAsync when the user provides a product ID.
+            - Create a product only when explicitly requested.
+            - Update a product only when explicitly requested.
+            - Do not perform delete operations.
             - Report operation results accurately.
             - Explain validation errors clearly.
             """;
@@ -48,7 +61,8 @@ public sealed class ProductAgent
         {
             AIFunctionFactory.Create(productTools.GetProductByIdAsync),
             AIFunctionFactory.Create(productTools.CreateProductAsync),
-            AIFunctionFactory.Create(productTools.UpdateProductAsync)
+            AIFunctionFactory.Create(productTools.UpdateProductAsync) ,
+           AIFunctionFactory.Create(productTools.SearchProductsAsync),
         };
 
         return chatClient.AsAIAgent(

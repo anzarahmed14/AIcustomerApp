@@ -2,6 +2,7 @@
 using CustomerApp.Application.Features.Customers.Commands.UpdateCustomer;
 using CustomerApp.Application.Features.Customers.Dto;
 using CustomerApp.Application.Features.Customers.Queries.GetCustomerById;
+using CustomerApp.Application.Features.Customers.Queries.SearchCustomers;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using System;
@@ -102,6 +103,28 @@ namespace CustomerApp.AI.Tools
 
             return await _mediator.Send(command, cancellationToken);
         }
+
+        /// <summary>
+        /// Searches customers by name, email, or country.
+        /// </summary>
+        [Description("Searches customers by name or email address.")]
+        public async Task<IReadOnlyList<CustomerDto>> SearchCustomerAsync(
+                    [Description("Optional customer name. Supports partial matching.")]
+            string? name,
+
+                    [Description("Optional customer email address. Supports exact matching.")]
+            string? email,
+
+                    [Description("Optional customer country.")]
+            string? country,
+
+            CancellationToken cancellationToken = default)
+        {
+            var query = new SearchCustomersQuery(name, email);
+
+            return await _mediator.Send(query, cancellationToken);
+        }
+
 
     }
 }

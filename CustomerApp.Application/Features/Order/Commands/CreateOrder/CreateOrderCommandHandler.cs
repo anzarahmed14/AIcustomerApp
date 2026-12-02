@@ -1,4 +1,5 @@
 ﻿using CustomerApp.Application.Features.Order.Dto;
+using CustomerApp.Application.Features.Order.Services;
 using CustomerApp.Application.Interfaces;
 using MediatR;
 using System;
@@ -28,7 +29,7 @@ namespace CustomerApp.Application.Features.Orders.Commands.CreateOrder
                 CustomerId = request.CustomerId,
                 PaymentId = request.PaymentId,
                 OrderDate = request.OrderDate,
-                OrderNo = request.OrderNo,
+                OrderNo = OrderNumberGenerator.Generate(),
                 OrderTotal = request.OrderTotal
             };
 

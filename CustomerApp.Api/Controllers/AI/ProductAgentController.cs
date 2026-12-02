@@ -12,7 +12,7 @@ namespace CustomerApp.Api.Controllers.AI
     {
         private readonly AIAgent _productAgent;
 
-        public ProductAgentController(AIAgent productAgent)
+        public ProductAgentController([FromKeyedServices("ProductAgent")] AIAgent productAgent)
         {
             _productAgent = productAgent;
         }
