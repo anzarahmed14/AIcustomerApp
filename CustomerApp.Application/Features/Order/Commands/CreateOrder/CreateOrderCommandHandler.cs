@@ -14,80 +14,86 @@ namespace CustomerApp.Application.Features.Orders.Commands.CreateOrder
         : IRequestHandler<CreateOrderCommand, OrderDto>
     {
         private readonly IOrderRepository _orderRepository;
+        private readonly IProductRepository _productRepository;
 
-        public CreateOrderCommandHandler(
-            IOrderRepository orderRepository)
+        public CreateOrderCommandHandler(  IOrderRepository orderRepository, IProductRepository productRepository)
         {
             _orderRepository = orderRepository;
+            _productRepository = productRepository;
         }
 
         public async Task<OrderDto> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
         {
+            decimal orderTotal = 0;
+
+
+            if (request.OrderDetails == null ||  request.OrderDetails.Count==0)  {
+                throw new ArgumentException("At least one product is required to create an order.");
+            }
+
             var order = new OrderEntity
             {
                 OrderId = Guid.NewGuid(),
                 CustomerId = request.CustomerId,
                 PaymentId = request.PaymentId,
-                OrderDate = request.OrderDate,
+                OrderDate = DateTime.Now,
                 OrderNo = OrderNumberGenerator.Generate(),
-                OrderTotal = request.OrderTotal
+                OrderTotal = 0
             };
 
+            
 
             foreach (var item in request.OrderDetails)
             {
-                //var product = await _productRepository.GetByIdAsync(item.ProductId);
+                if (item.Quantity <= 0)
+                {
+                    throw new ArgumentException( "Product quantity must be greater than zero.");
+                }
 
-                //if (product == null)
-                //    throw new Exception($"Product not found: {item.ProductId}");
+                // Retrieve actual product from database
+                var product = await _productRepository.GetByIdAsync( item.ProductId);
+
+                if (product == null) {
+                    throw new ArgumentException(   $"Product not found: {item.ProductId}");
+                }
+
+                decimal detailTotal = item.Quantity * product.Price; 
 
                 order.OrderDetails.Add(new Domain.Entities.OrderDetail
                 {
                     ProductId = item.ProductId,
                     Quantity = item.Quantity,
-                    Price = item.Price,
-                    Total = item.Price * item.Quantity
+                    Price = product.Price,
+                    Total = detailTotal
                 });
+                orderTotal += detailTotal;
             }
 
-
-            //order.OrderDetails.Add(new Domain.Entities.OrderDetail()
-            //{
-            //    ProductId = Guid.Parse("B16D99B7-4375-45B4-ADE4-08DF07EFFFFC"),
-            //    Quantity = 1,
-            //    Price = 25000,
-            //    Total = 25000
-
-            //});
-            //order.OrderDetails.Add(new Domain.Entities.OrderDetail()
-            //{
-            //    ProductId = Guid.Parse("E546A097-1994-4C67-80EC-08DF080E543E"),
-            //    Quantity = 1,
-            //    Price = 25000,
-            //    Total = 25000
-
-            //});
-            //order.OrderDetails.Add(new Domain.Entities.OrderDetail()
-            //{
-            //    ProductId = Guid.Parse("AB9B123A-34E6-4362-80ED-08DF080E543E"),
-            //    Quantity = 1,
-            //    Price = 25000,
-            //    Total = 25000
-
-            //});
+            order.OrderTotal = orderTotal;
 
 
-          var Order = await _orderRepository.AddAsync(order);
 
+          var savedOrder = await _orderRepository.AddAsync(order);
+
+            // Return response
             return new OrderDto
             {
-                OrderId = Order.OrderId,
-                CustomerId = request.CustomerId,
-                PaymentId = request.PaymentId,
-                OrderDate = request.OrderDate,
-                OrderNo = request.OrderNo,
-                OrderTotal = request.OrderTotal,
-                OrderDetails = request.OrderDetails
+                OrderId = savedOrder.OrderId,
+                CustomerId = savedOrder.CustomerId,
+                PaymentId = savedOrder.PaymentId,
+                OrderDate = savedOrder.OrderDate,
+                OrderNo = savedOrder.OrderNo,
+                OrderTotal = savedOrder.OrderTotal,
+
+                OrderDetails = savedOrder.OrderDetails.Select(item =>
+                 new OrderDetailDto
+                 {
+                     OrderId = item.OrderId,
+                     ProductId = item.ProductId,
+                     Quantity = item.Quantity,
+                     Price = item.Price,
+                     Total = item.Total
+                 }).ToList()
             };
         }
     }

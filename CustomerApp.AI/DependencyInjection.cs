@@ -69,6 +69,24 @@ namespace CustomerApp.AI
                     customerTools);
             });
 
+            services.AddScoped<OrderTools>();
+
+            services.AddKeyedScoped<AIAgent>("OrderAgent", (serviceProvider, key) =>
+            {
+                var options = serviceProvider
+                    .GetRequiredService<IOptions<AzureAIOptions>>()
+                    .Value;
+
+                var orderTools = serviceProvider
+                    .GetRequiredService<OrderTools>();
+
+                return OrderAgent.Create(
+                    options.Endpoint,
+                    options.ApiKey,
+                    options.DeploymentName,
+                    orderTools);
+            });
+
             return services;
         }
     }

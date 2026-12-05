@@ -9,10 +9,11 @@ namespace CustomerApp.Application.Features.Order.Dto
 {
     public class OrderDetailDto
     {
+        public Guid OrderId { get; set; }
         public Guid ProductId { get; set; }
         public int Quantity { get; set; } = 0;
         public decimal Price { get; set; } = 0;
-       // public decimal Total => Quantity * Price;
+        public decimal Total { get; set; } = 0;
 
     }
 }
