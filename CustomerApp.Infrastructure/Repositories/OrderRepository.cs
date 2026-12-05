@@ -4,6 +4,7 @@ using CustomerApp.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 
 namespace CustomerApp.Infrastructure.Repositories
@@ -39,7 +40,7 @@ namespace CustomerApp.Infrastructure.Repositories
 
         public async Task UpdateAsync(Order order)
         {
-            _context.Orders.Update(order);
+           // _context.Orders.Update(order);
             await _context.SaveChangesAsync();
         }
 
@@ -62,6 +63,17 @@ namespace CustomerApp.Infrastructure.Repositories
         .Include(o => o.OrderDetails)
             .ThenInclude(od => od.Product)
         .FirstOrDefaultAsync(o => o.OrderId == id);
+        }
+
+        public async Task<IReadOnlyList<Order>> FindAllAsync(Expression<Func<Order, bool>> predicate, CancellationToken cancellationToken = default)
+        {
+            return await _context.Orders
+                .Where(predicate)
+                .Include(o => o.Customer)
+                .Include(o => o.PaymentMethod)
+                .Include(o => o.OrderDetails)
+                    .ThenInclude(od => od.Product)
+                .ToListAsync(cancellationToken);
         }
     }
 }

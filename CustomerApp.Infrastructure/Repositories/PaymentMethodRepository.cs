@@ -4,6 +4,7 @@ using CustomerApp.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 
 namespace CustomerApp.Infrastructure.Repositories
@@ -50,6 +51,16 @@ namespace CustomerApp.Infrastructure.Repositories
                 _context.PaymentMethods.Remove(paymentMethod);
                 await _context.SaveChangesAsync();
             }
+        }
+
+        public async Task<IReadOnlyList<PaymentMethod>> FindAllAsync(Expression<Func<PaymentMethod, bool>> predicate)
+        {
+            return await _context.PaymentMethods.Where(predicate).ToListAsync();
+        }
+
+        public async Task<PaymentMethod?> FindFirstAsync(Expression<Func<PaymentMethod, bool>> predicate)
+        {
+            return await _context.PaymentMethods.Where(predicate).FirstOrDefaultAsync();
         }
     }
 }

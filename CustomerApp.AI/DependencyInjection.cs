@@ -68,7 +68,7 @@ namespace CustomerApp.AI
                     options.DeploymentName,
                     customerTools);
             });
-
+            services.AddScoped<PaymentTools>();
             services.AddScoped<OrderTools>();
 
             services.AddKeyedScoped<AIAgent>("OrderAgent", (serviceProvider, key) =>
@@ -80,11 +80,21 @@ namespace CustomerApp.AI
                 var orderTools = serviceProvider
                     .GetRequiredService<OrderTools>();
 
+                var customerTools = serviceProvider
+                .GetRequiredService<CustomerTools>();
+
+
+                var productTools = serviceProvider
+                .GetRequiredService<ProductTools>();
+
+                var paymentTools = serviceProvider
+               .GetRequiredService<PaymentTools>();
+
                 return OrderAgent.Create(
                     options.Endpoint,
                     options.ApiKey,
                     options.DeploymentName,
-                    orderTools);
+                    orderTools, customerTools, productTools, paymentTools);
             });
 
             return services;

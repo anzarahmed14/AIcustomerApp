@@ -37,7 +37,7 @@ namespace CustomerApp.Application.Features.Product.Queries.SearchProducts
                 ProductPrice = c.Price,
                 ProductName = c.Name,
                 IsActive = c.IsActive,
-
+                ProductId = c.ProductId,
                 // Map your Product properties to ProductDto
             }).ToList();
 

@@ -33,7 +33,7 @@ namespace CustomerApp.Application.Features.Order.Queries.GetOrderSummary
                 CustomerId = order.CustomerId,
                 CustomerName = order.Customer.Name,
                 PaymentId = order.PaymentId,
-                PaymentName = order.PaymentMethod.PaymentMethodName,
+                PaymentMethodName = order.PaymentMethod.PaymentMethodName,
                 OrderDate = order.OrderDate,
                 OrderNo = order.OrderNo,
                 OrderTotal = order.OrderTotal,

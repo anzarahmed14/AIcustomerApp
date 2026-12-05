@@ -16,7 +16,7 @@ namespace CustomerApp.Application.Features.Order.Queries.GetOrderSummary.Dto
 
         public Guid PaymentId { get; set; }
 
-        public string PaymentName { get; set; } = string.Empty;
+        public string PaymentMethodName { get; set; } = string.Empty;
 
         public DateTime OrderDate { get; set; }
 

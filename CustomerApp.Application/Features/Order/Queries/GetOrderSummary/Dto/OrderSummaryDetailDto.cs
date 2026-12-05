@@ -11,6 +11,7 @@ namespace CustomerApp.Application.Features.Order.Queries.GetOrderSummary.Dto
         public Guid ProductId { get; set; }
 
         public string ProductName { get; set; } = string.Empty;
+        public string ProductCode { get; set; } = string.Empty;
 
         public int Quantity { get; set; }
 
