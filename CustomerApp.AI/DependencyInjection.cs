@@ -97,6 +97,33 @@ namespace CustomerApp.AI
                     orderTools, customerTools, productTools, paymentTools);
             });
 
+            // Register Coordinator Agent
+            services.AddKeyedScoped<AIAgent>("CoordinatorAgent",
+                (serviceProvider, key) =>
+                {
+                    var options = serviceProvider
+                        .GetRequiredService<IOptions<AzureAIOptions>>()
+                        .Value;
+
+                    // Resolve existing specialist agents
+                    var productAgent = serviceProvider
+                        .GetRequiredKeyedService<AIAgent>("ProductAgent");
+
+                    var customerAgent = serviceProvider
+                        .GetRequiredKeyedService<AIAgent>("CustomerAgent");
+
+                    var orderAgent = serviceProvider
+                        .GetRequiredKeyedService<AIAgent>("OrderAgent");
+
+                    return CoordinatorAgent.Create(
+                        options.Endpoint,
+                        options.ApiKey,
+                        options.DeploymentName,
+                        productAgent,
+                        customerAgent,
+                        orderAgent);
+                });
+
             return services;
         }
     }

@@ -217,6 +217,21 @@ namespace CustomerApp.AI.Agents
             - Ask the user to resolve ambiguous search results.
 
             ==========================================
+            CUSTOMER AND PAYMENT PRESERVATION:
+            ==========================================
+
+            - When updating an existing order, preserve its existing CustomerId
+              and PaymentId by default.
+            - Do not ask for customer or payment information if the user
+              only requests a product or quantity change.
+            - Pass null for CustomerId and PaymentId when no change is requested.
+            - If the user explicitly requests a customer change, identify the
+              new customer using SearchCustomerAsync.
+            - If the user explicitly requests a payment method change, identify
+              the new payment method using SearchPaymentMethodsAsync.
+            - Never pass an empty GUID as a replacement value.
+
+            ==========================================
             IMPORTANT RULES
             ==========================================
 
