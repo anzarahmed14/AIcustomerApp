@@ -3,6 +3,7 @@ using Azure.Identity;
 using CustomerApp.AI.Agents;
 using CustomerApp.AI.Configuration;
 using CustomerApp.AI.Tools;
+using CustomerApp.AI.Workflows;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -123,6 +124,8 @@ namespace CustomerApp.AI
                         customerAgent,
                         orderAgent);
                 });
+            // Register customer query workflow
+            services.AddScoped<CustomerQueryWorkflow>();
 
             return services;
         }
