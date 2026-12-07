@@ -1,3 +1,5 @@
 .vs/ 
 bin/ 
 obj/ 
+/CustomerApp.Api/appsettings.json
+/CustomerApp.Api/Controllers/AI/OrderAgentController.cs
